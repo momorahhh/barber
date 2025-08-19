@@ -1,0 +1,1514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Barber Pro - Mobile Management</title>
+    <meta name="description" content="Professional barber management app for scheduling, client profiles, and business analytics">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#3B82F6">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Barber Pro">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✂️</text></svg>">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #0A0A0B;
+            color: white;
+            overflow-x: hidden;
+            -webkit-touch-callout: none;
+            -webkit-user-select: none;
+            user-select: none;
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+        
+        .app-container {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            max-width: 100vw;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #3B82F6 0%, #1D4ED8 100%);
+            padding: max(env(safe-area-inset-top), 20px) 20px 20px;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .header h1 {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+        
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        
+        .main-content {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+        }
+        
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .bottom-nav {
+            background: #18181B;
+            border-top: 1px solid #27272A;
+            display: flex;
+            padding: max(10px, env(safe-area-inset-bottom)) 0 env(safe-area-inset-bottom);
+            position: sticky;
+            bottom: 0;
+        }
+        
+        .nav-item {
+            flex: 1;
+            text-align: center;
+            padding: 12px 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+            background: none;
+            color: #71717A;
+            font-size: 12px;
+            min-height: 54px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .nav-item.active {
+            color: #3B82F6;
+            background: rgba(59, 130, 246, 0.1);
+        }
+        
+        .nav-item:active {
+            transform: scale(0.95);
+            background: rgba(59, 130, 246, 0.2);
+        }
+        
+        .nav-icon {
+            font-size: 20px;
+            margin-bottom: 4px;
+            display: block;
+        }
+        
+        .card {
+            background: #18181B;
+            border: 1px solid #27272A;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 16px;
+        }
+        
+        .btn {
+            background: #3B82F6;
+            color: white;
+            border: none;
+            padding: 16px 20px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.2s;
+            min-height: 54px;
+        }
+        
+        .btn:active {
+            background: #2563EB;
+            transform: scale(0.98);
+        }
+        
+        .btn:disabled {
+            background: #374151;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .btn-secondary {
+            background: transparent;
+            border: 1px solid #27272A;
+            color: #A1A1AA;
+        }
+        
+        .btn-secondary:active {
+            background: #18181B;
+            color: white;
+        }
+        
+        .form-group {
+            margin-bottom: 16px;
+        }
+        
+        .form-label {
+            display: block;
+            font-size: 14px;
+            font-weight: 500;
+            color: #A1A1AA;
+            margin-bottom: 8px;
+        }
+        
+        .form-input {
+            width: 100%;
+            padding: 16px;
+            font-size: 16px;
+            border: 2px solid #27272A;
+            border-radius: 8px;
+            background: #0A0A0B;
+            color: white;
+            outline: none;
+            -webkit-appearance: none;
+        }
+        
+        .form-input:focus {
+            border-color: #3B82F6;
+        }
+        
+        .client-item {
+            display: flex;
+            align-items: center;
+            padding: 16px;
+            background: #18181B;
+            border: 1px solid #27272A;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .client-item:active {
+            background: #27272A;
+            transform: scale(0.98);
+        }
+        
+        .client-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: #3B82F6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            margin-right: 16px;
+            flex-shrink: 0;
+        }
+        
+        .client-info {
+            flex: 1;
+        }
+        
+        .client-name {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        
+        .client-details {
+            font-size: 14px;
+            color: #71717A;
+        }
+        
+        .fab {
+            position: fixed;
+            bottom: calc(80px + env(safe-area-inset-bottom));
+            right: 20px;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: #3B82F6;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+            z-index: 50;
+            transition: all 0.2s;
+        }
+        
+        .fab:active {
+            transform: scale(0.9);
+            background: #2563EB;
+        }
+        
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            align-items: flex-end;
+            z-index: 1000;
+            padding: 0;
+        }
+        
+        .modal.active {
+            display: flex;
+        }
+        
+        .modal-content {
+            background: #0A0A0B;
+            border-radius: 20px 20px 0 0;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 20px;
+            padding-bottom: calc(20px + env(safe-area-inset-bottom));
+            transform: translateY(100%);
+            transition: transform 0.3s ease;
+        }
+        
+        .modal.active .modal-content {
+            transform: translateY(0);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid #27272A;
+        }
+        
+        .modal-title {
+            font-size: 20px;
+            font-weight: 600;
+        }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            color: #71717A;
+            font-size: 24px;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .close-btn:active {
+            background: #27272A;
+            color: white;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-card {
+            background: #18181B;
+            border: 1px solid #27272A;
+            border-radius: 8px;
+            padding: 16px;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #3B82F6;
+            margin-bottom: 4px;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #71717A;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .week-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            background: #18181B;
+            border-radius: 8px;
+            padding: 16px;
+        }
+        
+        .week-nav button {
+            background: none;
+            border: none;
+            color: #A1A1AA;
+            font-size: 20px;
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .week-nav button:active {
+            background: #27272A;
+            color: white;
+        }
+        
+        .week-dates {
+            font-size: 16px;
+            font-weight: 600;
+        }
+        
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .day-header {
+            text-align: center;
+            font-size: 12px;
+            color: #71717A;
+            padding: 8px 4px;
+            font-weight: 600;
+        }
+        
+        .day-cell {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+            border: 1px solid transparent;
+        }
+        
+        .day-cell:active {
+            transform: scale(0.9);
+        }
+        
+        .day-cell.today {
+            background: #3B82F6;
+            color: white;
+            font-weight: 600;
+        }
+        
+        .day-cell.other-month {
+            color: #374151;
+        }
+        
+        .day-cell.selected {
+            border-color: #3B82F6;
+            background: rgba(59, 130, 246, 0.1);
+        }
+        
+        .appointment-item {
+            background: #18181B;
+            border: 1px solid #27272A;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 12px;
+            border-left: 4px solid #3B82F6;
+        }
+        
+        .appointment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        
+        .appointment-time {
+            font-size: 16px;
+            font-weight: 600;
+            color: #3B82F6;
+        }
+        
+        .appointment-status {
+            font-size: 12px;
+            padding: 4px 8px;
+            border-radius: 12px;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+        
+        .status-pending {
+            background: rgba(251, 191, 36, 0.2);
+            color: #F59E0B;
+        }
+        
+        .status-completed {
+            background: rgba(34, 197, 94, 0.2);
+            color: #22C55E;
+        }
+        
+        .status-cancelled {
+            background: rgba(239, 68, 68, 0.2);
+            color: #EF4444;
+        }
+        
+        .appointment-client {
+            font-size: 16px;
+            margin-bottom: 4px;
+        }
+        
+        .appointment-service {
+            font-size: 14px;
+            color: #71717A;
+        }
+        
+        .search-container {
+            position: relative;
+            margin-bottom: 20px;
+        }
+        
+        .search-input {
+            width: 100%;
+            padding: 16px 16px 16px 48px;
+            font-size: 16px;
+            border: 2px solid #27272A;
+            border-radius: 8px;
+            background: #18181B;
+            color: white;
+            outline: none;
+        }
+        
+        .search-input:focus {
+            border-color: #3B82F6;
+        }
+        
+        .search-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #71717A;
+            font-size: 16px;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #71717A;
+        }
+        
+        .empty-state-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+            opacity: 0.5;
+        }
+        
+        .empty-state-text {
+            font-size: 16px;
+            margin-bottom: 8px;
+        }
+        
+        .empty-state-subtext {
+            font-size: 14px;
+            opacity: 0.7;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 40px 20px;
+            color: #71717A;
+        }
+        
+        .loading-spinner {
+            display: inline-block;
+            width: 24px;
+            height: 24px;
+            border: 2px solid #27272A;
+            border-radius: 50%;
+            border-top-color: #3B82F6;
+            animation: spin 1s linear infinite;
+            margin-bottom: 16px;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        /* Mobile optimizations */
+        @media (max-width: 480px) {
+            .main-content {
+                padding: 16px;
+            }
+            
+            .card {
+                padding: 16px;
+            }
+            
+            .modal-content {
+                padding: 16px;
+                padding-bottom: calc(16px + env(safe-area-inset-bottom));
+            }
+            
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 12px;
+            }
+            
+            .calendar-grid {
+                gap: 4px;
+            }
+            
+            .form-input {
+                font-size: 16px; /* Prevent zoom on iOS */
+            }
+        }
+        
+        /* Landscape orientation adjustments */
+        @media (orientation: landscape) and (max-height: 500px) {
+            .header {
+                padding: 12px 20px;
+            }
+            
+            .header h1 {
+                font-size: 20px;
+            }
+            
+            .main-content {
+                padding: 12px;
+            }
+        }
+        
+        /* Large screens */
+        @media (min-width: 768px) {
+            .app-container {
+                max-width: 480px;
+                margin: 0 auto;
+                box-shadow: 0 0 20px rgba(0, 0, 0, 0.3);
+            }
+        }
+        
+        /* PWA optimizations */
+        @media (display-mode: standalone) {
+            .theme-toggle {
+                top: calc(16px + env(safe-area-inset-top));
+            }
+        }
+        
+        /* Dark mode toggle */
+        .theme-toggle {
+            position: fixed;
+            top: calc(20px + env(safe-area-inset-top));
+            right: 20px;
+            background: rgba(24, 24, 27, 0.8);
+            border: 1px solid #27272A;
+            border-radius: 50%;
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #A1A1AA;
+            cursor: pointer;
+            backdrop-filter: blur(8px);
+            z-index: 101;
+        }
+        
+        .theme-toggle:active {
+            background: rgba(39, 39, 42, 0.9);
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <header class="header">
+            <h1>Barber Pro</h1>
+            <p>Professional Management</p>
+        </header>
+        
+        <button class="theme-toggle" onclick="toggleTheme()">🌙</button>
+        
+        <main class="main-content">
+            <!-- Profiles Tab -->
+            <div id="profiles" class="tab-content active">
+                <div class="search-container">
+                    <input type="text" class="search-input" placeholder="Search clients..." id="clientSearch">
+                    <span class="search-icon">🔍</span>
+                </div>
+                
+                <div id="clientsList"></div>
+                
+                <div class="empty-state" id="emptyClients" style="display: none;">
+                    <div class="empty-state-icon">👥</div>
+                    <div class="empty-state-text">No clients yet</div>
+                    <div class="empty-state-subtext">Tap + to add your first client</div>
+                </div>
+            </div>
+            
+            <!-- Schedule Tab -->
+            <div id="schedule" class="tab-content">
+                <div class="week-nav">
+                    <button onclick="changeWeek(-1)">‹</button>
+                    <div class="week-dates" id="weekDates"></div>
+                    <button onclick="changeWeek(1)">›</button>
+                </div>
+                
+                <div class="calendar-grid" id="weekCalendar"></div>
+                
+                <div id="selectedDateAppointments">
+                    <h3 style="margin-bottom: 16px; color: #A1A1AA;">Today's Appointments</h3>
+                    <div id="appointmentsList"></div>
+                </div>
+                
+                <div class="empty-state" id="emptyAppointments" style="display: none;">
+                    <div class="empty-state-icon">📅</div>
+                    <div class="empty-state-text">No appointments today</div>
+                    <div class="empty-state-subtext">Tap + to schedule an appointment</div>
+                </div>
+            </div>
+            
+            <!-- Analytics Tab -->
+            <div id="analytics" class="tab-content">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="totalRevenue">$0</div>
+                        <div class="stat-label">Total Revenue</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="totalClients">0</div>
+                        <div class="stat-label">Total Clients</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="completedAppointments">0</div>
+                        <div class="stat-label">Completed</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="averageRevenue">$0</div>
+                        <div class="stat-label">Avg per Visit</div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h3 style="margin-bottom: 16px;">This Month</h3>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-value" id="monthRevenue">$0</div>
+                            <div class="stat-label">Revenue</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="monthAppointments">0</div>
+                            <div class="stat-label">Appointments</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- History Tab -->
+            <div id="history" class="tab-content">
+                <div class="card">
+                    <button class="btn" onclick="exportToCSV()">📊 Export to CSV</button>
+                </div>
+                
+                <div id="historyList"></div>
+                
+                <div class="empty-state" id="emptyHistory" style="display: none;">
+                    <div class="empty-state-icon">📋</div>
+                    <div class="empty-state-text">No appointment history</div>
+                    <div class="empty-state-subtext">Complete appointments to see history</div>
+                </div>
+            </div>
+        </main>
+        
+        <nav class="bottom-nav">
+            <button class="nav-item active" onclick="switchTab('profiles')">
+                <span class="nav-icon">👥</span>
+                Profiles
+            </button>
+            <button class="nav-item" onclick="switchTab('schedule')">
+                <span class="nav-icon">📅</span>
+                Schedule
+            </button>
+            <button class="nav-item" onclick="switchTab('analytics')">
+                <span class="nav-icon">📊</span>
+                Analytics
+            </button>
+            <button class="nav-item" onclick="switchTab('history')">
+                <span class="nav-icon">📋</span>
+                History
+            </button>
+        </nav>
+        
+        <button class="fab" onclick="openAddModal()">+</button>
+    </div>
+    
+    <!-- Add Client Modal -->
+    <div id="addClientModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Add Client</h2>
+                <button class="close-btn" onclick="closeModal('addClientModal')">&times;</button>
+            </div>
+            <form id="addClientForm">
+                <div class="form-group">
+                    <label class="form-label">Full Name</label>
+                    <input type="text" class="form-input" name="name" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Phone Number</label>
+                    <input type="tel" class="form-input" name="phone">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-input" name="email">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Notes</label>
+                    <input type="text" class="form-input" name="notes" placeholder="Preferred style, allergies, etc.">
+                </div>
+                <button type="submit" class="btn">Add Client</button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Add Appointment Modal -->
+    <div id="addAppointmentModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Schedule Appointment</h2>
+                <button class="close-btn" onclick="closeModal('addAppointmentModal')">&times;</button>
+            </div>
+            <form id="addAppointmentForm">
+                <div class="form-group">
+                    <label class="form-label">Client</label>
+                    <select class="form-input" name="clientId" required id="clientSelect">
+                        <option value="">Select a client</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Date</label>
+                    <input type="date" class="form-input" name="date" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Time</label>
+                    <input type="time" class="form-input" name="time" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Service</label>
+                    <select class="form-input" name="service" required>
+                        <option value="">Select service</option>
+                        <option value="Haircut">Haircut - $25</option>
+                        <option value="Beard Trim">Beard Trim - $15</option>
+                        <option value="Haircut + Beard">Haircut + Beard - $35</option>
+                        <option value="Shampoo + Cut">Shampoo + Cut - $30</option>
+                        <option value="Full Service">Full Service - $45</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Price</label>
+                    <input type="number" class="form-input" name="price" min="0" step="0.01" required>
+                </div>
+                <button type="submit" class="btn">Schedule Appointment</button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Client Details Modal -->
+    <div id="clientDetailsModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="clientDetailsName">Client Details</h2>
+                <button class="close-btn" onclick="closeModal('clientDetailsModal')">&times;</button>
+            </div>
+            <div id="clientDetailsContent"></div>
+        </div>
+    </div>
+
+    <script>
+        // Local Storage Manager
+        class StorageManager {
+            static get(key) {
+                try {
+                    const data = localStorage.getItem(key);
+                    return data ? JSON.parse(data) : null;
+                } catch (error) {
+                    console.error('Error reading from localStorage:', error);
+                    return null;
+                }
+            }
+            
+            static set(key, value) {
+                try {
+                    localStorage.setItem(key, JSON.stringify(value));
+                    return true;
+                } catch (error) {
+                    console.error('Error writing to localStorage:', error);
+                    return false;
+                }
+            }
+            
+            static remove(key) {
+                try {
+                    localStorage.removeItem(key);
+                    return true;
+                } catch (error) {
+                    console.error('Error removing from localStorage:', error);
+                    return false;
+                }
+            }
+        }
+
+        // Data Models
+        class Client {
+            constructor(name, phone = '', email = '', notes = '') {
+                this.id = Date.now().toString();
+                this.name = name;
+                this.phone = phone;
+                this.email = email;
+                this.notes = notes;
+                this.createdAt = new Date().toISOString();
+            }
+        }
+
+        class Appointment {
+            constructor(clientId, date, time, service, price) {
+                this.id = Date.now().toString();
+                this.clientId = clientId;
+                this.date = date;
+                this.time = time;
+                this.service = service;
+                this.price = parseFloat(price);
+                this.status = 'scheduled';
+                this.createdAt = new Date().toISOString();
+            }
+        }
+
+        // App State
+        let clients = StorageManager.get('barber_clients') || [];
+        let appointments = StorageManager.get('barber_appointments') || [];
+        let currentWeekStart = new Date();
+        let selectedDate = new Date();
+        let currentTab = 'profiles';
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeApp();
+            registerServiceWorker();
+        });
+
+        function initializeApp() {
+            // Set week start to Monday
+            currentWeekStart = getWeekStart(new Date());
+            selectedDate = new Date();
+            
+            // Load initial data
+            loadClients();
+            loadSchedule();
+            loadAnalytics();
+            loadHistory();
+            
+            // Setup form handlers
+            setupFormHandlers();
+            
+            // Setup search
+            setupSearch();
+            
+            // Load theme
+            loadTheme();
+        }
+
+        function getWeekStart(date) {
+            const d = new Date(date);
+            const day = d.getDay();
+            const diff = d.getDate() - day + (day === 0 ? -6 : 1); // Adjust when day is Sunday
+            const weekStart = new Date(d.setDate(diff));
+            weekStart.setHours(0, 0, 0, 0);
+            return weekStart;
+        }
+
+        function setupFormHandlers() {
+            // Add Client Form
+            document.getElementById('addClientForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                const formData = new FormData(e.target);
+                const client = new Client(
+                    formData.get('name'),
+                    formData.get('phone'),
+                    formData.get('email'),
+                    formData.get('notes')
+                );
+                
+                clients.push(client);
+                StorageManager.set('barber_clients', clients);
+                
+                loadClients();
+                loadAnalytics();
+                updateClientSelect();
+                closeModal('addClientModal');
+                e.target.reset();
+            });
+
+            // Add Appointment Form
+            document.getElementById('addAppointmentForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                const formData = new FormData(e.target);
+                const appointment = new Appointment(
+                    formData.get('clientId'),
+                    formData.get('date'),
+                    formData.get('time'),
+                    formData.get('service'),
+                    formData.get('price')
+                );
+                
+                appointments.push(appointment);
+                StorageManager.set('barber_appointments', appointments);
+                
+                loadSchedule();
+                loadAnalytics();
+                loadHistory();
+                closeModal('addAppointmentModal');
+                e.target.reset();
+            });
+
+            // Service price auto-fill
+            document.querySelector('select[name="service"]').addEventListener('change', function(e) {
+                const prices = {
+                    'Haircut': 25,
+                    'Beard Trim': 15,
+                    'Haircut + Beard': 35,
+                    'Shampoo + Cut': 30,
+                    'Full Service': 45
+                };
+                
+                const service = e.target.value;
+                if (prices[service]) {
+                    document.querySelector('input[name="price"]').value = prices[service];
+                }
+            });
+        }
+
+        function setupSearch() {
+            document.getElementById('clientSearch').addEventListener('input', function(e) {
+                const searchTerm = e.target.value.toLowerCase();
+                filterClients(searchTerm);
+            });
+        }
+
+        function filterClients(searchTerm) {
+            const filteredClients = clients.filter(client => 
+                client.name.toLowerCase().includes(searchTerm) ||
+                client.phone.includes(searchTerm) ||
+                client.email.toLowerCase().includes(searchTerm)
+            );
+            renderClients(filteredClients);
+        }
+
+        function loadClients() {
+            renderClients(clients);
+            updateClientSelect();
+        }
+
+        function renderClients(clientList) {
+            const container = document.getElementById('clientsList');
+            const emptyState = document.getElementById('emptyClients');
+            
+            if (clientList.length === 0) {
+                container.innerHTML = '';
+                emptyState.style.display = 'block';
+                return;
+            }
+            
+            emptyState.style.display = 'none';
+            container.innerHTML = clientList.map(client => `
+                <div class="client-item" onclick="openClientDetails('${client.id}')">
+                    <div class="client-avatar">
+                        ${client.name.charAt(0).toUpperCase()}
+                    </div>
+                    <div class="client-info">
+                        <div class="client-name">${client.name}</div>
+                        <div class="client-details">
+                            ${client.phone ? `📞 ${client.phone}` : ''}
+                            ${client.phone && client.email ? ' • ' : ''}
+                            ${client.email ? `📧 ${client.email}` : ''}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateClientSelect() {
+            const select = document.getElementById('clientSelect');
+            select.innerHTML = '<option value="">Select a client</option>' + 
+                clients.map(client => `<option value="${client.id}">${client.name}</option>`).join('');
+        }
+
+        function openClientDetails(clientId) {
+            const client = clients.find(c => c.id === clientId);
+            if (!client) return;
+            
+            const clientAppointments = appointments.filter(a => a.clientId === clientId);
+            const completedAppointments = clientAppointments.filter(a => a.status === 'completed');
+            const totalSpent = completedAppointments.reduce((sum, a) => sum + a.price, 0);
+            const avgSpent = completedAppointments.length > 0 ? totalSpent / completedAppointments.length : 0;
+            
+            document.getElementById('clientDetailsName').textContent = client.name;
+            document.getElementById('clientDetailsContent').innerHTML = `
+                <div class="card">
+                    <h3 style="margin-bottom: 16px;">Contact Information</h3>
+                    <div style="margin-bottom: 12px;"><strong>Phone:</strong> ${client.phone || 'Not provided'}</div>
+                    <div style="margin-bottom: 12px;"><strong>Email:</strong> ${client.email || 'Not provided'}</div>
+                    <div><strong>Notes:</strong> ${client.notes || 'None'}</div>
+                </div>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value">${completedAppointments.length}</div>
+                        <div class="stat-label">Visits</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">$${totalSpent.toFixed(2)}</div>
+                        <div class="stat-label">Total Spent</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">$${avgSpent.toFixed(2)}</div>
+                        <div class="stat-label">Avg per Visit</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value">${clientAppointments.length}</div>
+                        <div class="stat-label">Total Bookings</div>
+                    </div>
+                </div>
+                
+                <div class="card">
+                    <h3 style="margin-bottom: 16px;">Recent Appointments</h3>
+                    ${clientAppointments.slice(0, 5).map(apt => {
+                        const client = clients.find(c => c.id === apt.clientId);
+                        return `
+                            <div class="appointment-item">
+                                <div class="appointment-header">
+                                    <div class="appointment-time">${apt.date} at ${apt.time}</div>
+                                    <div class="appointment-status status-${apt.status}">${apt.status}</div>
+                                </div>
+                                <div class="appointment-client">${apt.service}</div>
+                                <div class="appointment-service">$${apt.price.toFixed(2)}</div>
+                            </div>
+                        `;
+                    }).join('') || '<div style="color: #71717A; text-align: center; padding: 20px;">No appointments yet</div>'}
+                </div>
+                
+                <button class="btn" onclick="scheduleForClient('${client.id}')">Schedule Appointment</button>
+            `;
+            
+            openModal('clientDetailsModal');
+        }
+
+        function scheduleForClient(clientId) {
+            closeModal('clientDetailsModal');
+            document.getElementById('clientSelect').value = clientId;
+            document.querySelector('input[name="date"]').value = formatDateForInput(selectedDate);
+            openModal('addAppointmentModal');
+        }
+
+        function loadSchedule() {
+            renderWeekCalendar();
+            renderSelectedDateAppointments();
+        }
+
+        function renderWeekCalendar() {
+            const container = document.getElementById('weekCalendar');
+            const weekDates = document.getElementById('weekDates');
+            
+            // Update week display
+            const endDate = new Date(currentWeekStart);
+            endDate.setDate(endDate.getDate() + 6);
+            weekDates.textContent = `${formatDate(currentWeekStart)} - ${formatDate(endDate)}`;
+            
+            // Day headers
+            const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+            let html = days.map(day => `<div class="day-header">${day}</div>`).join('');
+            
+            // Calendar days
+            for (let i = 0; i < 7; i++) {
+                const date = new Date(currentWeekStart);
+                date.setDate(date.getDate() + i);
+                
+                const isToday = isDateToday(date);
+                const isSelected = isDateSelected(date);
+                const dayAppointments = appointments.filter(apt => apt.date === formatDateForInput(date));
+                
+                html += `
+                    <div class="day-cell ${isToday ? 'today' : ''} ${isSelected ? 'selected' : ''}" 
+                         onclick="selectDate('${formatDateForInput(date)}')">
+                        ${date.getDate()}
+                        ${dayAppointments.length > 0 ? `<br><small>${dayAppointments.length}</small>` : ''}
+                    </div>
+                `;
+            }
+            
+            container.innerHTML = html;
+        }
+
+        function renderSelectedDateAppointments() {
+            const container = document.getElementById('appointmentsList');
+            const emptyState = document.getElementById('emptyAppointments');
+            const selectedDateStr = formatDateForInput(selectedDate);
+            const dayAppointments = appointments
+                .filter(apt => apt.date === selectedDateStr)
+                .sort((a, b) => a.time.localeCompare(b.time));
+            
+            if (dayAppointments.length === 0) {
+                container.innerHTML = '';
+                emptyState.style.display = 'block';
+                return;
+            }
+            
+            emptyState.style.display = 'none';
+            container.innerHTML = dayAppointments.map(apt => {
+                const client = clients.find(c => c.id === apt.clientId);
+                return `
+                    <div class="appointment-item">
+                        <div class="appointment-header">
+                            <div class="appointment-time">${apt.time}</div>
+                            <div class="appointment-status status-${apt.status}">${apt.status}</div>
+                        </div>
+                        <div class="appointment-client">${client ? client.name : 'Unknown Client'}</div>
+                        <div class="appointment-service">${apt.service} - $${apt.price.toFixed(2)}</div>
+                        <div style="margin-top: 12px; display: flex; gap: 8px;">
+                            ${apt.status === 'scheduled' ? `
+                                <button class="btn" style="flex: 1; padding: 8px;" onclick="completeAppointment('${apt.id}')">Complete</button>
+                                <button class="btn btn-secondary" style="flex: 1; padding: 8px;" onclick="cancelAppointment('${apt.id}')">Cancel</button>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function completeAppointment(appointmentId) {
+            const appointment = appointments.find(a => a.id === appointmentId);
+            if (appointment) {
+                appointment.status = 'completed';
+                StorageManager.set('barber_appointments', appointments);
+                loadSchedule();
+                loadAnalytics();
+                loadHistory();
+            }
+        }
+
+        function cancelAppointment(appointmentId) {
+            const appointment = appointments.find(a => a.id === appointmentId);
+            if (appointment) {
+                appointment.status = 'cancelled';
+                StorageManager.set('barber_appointments', appointments);
+                loadSchedule();
+                loadAnalytics();
+                loadHistory();
+            }
+        }
+
+        function loadAnalytics() {
+            const completedAppointments = appointments.filter(a => a.status === 'completed');
+            const totalRevenue = completedAppointments.reduce((sum, a) => sum + a.price, 0);
+            const averageRevenue = completedAppointments.length > 0 ? totalRevenue / completedAppointments.length : 0;
+            
+            // This month data
+            const currentMonth = new Date().getMonth();
+            const currentYear = new Date().getFullYear();
+            const monthAppointments = completedAppointments.filter(apt => {
+                const aptDate = new Date(apt.date);
+                return aptDate.getMonth() === currentMonth && aptDate.getFullYear() === currentYear;
+            });
+            const monthRevenue = monthAppointments.reduce((sum, a) => sum + a.price, 0);
+            
+            // Update display
+            document.getElementById('totalRevenue').textContent = `$${totalRevenue.toFixed(2)}`;
+            document.getElementById('totalClients').textContent = clients.length;
+            document.getElementById('completedAppointments').textContent = completedAppointments.length;
+            document.getElementById('averageRevenue').textContent = `$${averageRevenue.toFixed(2)}`;
+            document.getElementById('monthRevenue').textContent = `$${monthRevenue.toFixed(2)}`;
+            document.getElementById('monthAppointments').textContent = monthAppointments.length;
+        }
+
+        function loadHistory() {
+            const container = document.getElementById('historyList');
+            const emptyState = document.getElementById('emptyHistory');
+            const completedAppointments = appointments
+                .filter(a => a.status === 'completed')
+                .sort((a, b) => new Date(b.date + ' ' + b.time) - new Date(a.date + ' ' + a.time));
+            
+            if (completedAppointments.length === 0) {
+                container.innerHTML = '';
+                emptyState.style.display = 'block';
+                return;
+            }
+            
+            emptyState.style.display = 'none';
+            container.innerHTML = completedAppointments.map(apt => {
+                const client = clients.find(c => c.id === apt.clientId);
+                return `
+                    <div class="appointment-item">
+                        <div class="appointment-header">
+                            <div class="appointment-time">${apt.date} at ${apt.time}</div>
+                            <div class="appointment-status status-completed">completed</div>
+                        </div>
+                        <div class="appointment-client">${client ? client.name : 'Unknown Client'}</div>
+                        <div class="appointment-service">${apt.service} - $${apt.price.toFixed(2)}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function exportToCSV() {
+            const completedAppointments = appointments.filter(a => a.status === 'completed');
+            if (completedAppointments.length === 0) {
+                alert('No completed appointments to export');
+                return;
+            }
+            
+            const headers = ['Date', 'Time', 'Client', 'Service', 'Price'];
+            const csvData = [headers.join(',')];
+            
+            completedAppointments.forEach(apt => {
+                const client = clients.find(c => c.id === apt.clientId);
+                const row = [
+                    apt.date,
+                    apt.time,
+                    client ? client.name : 'Unknown',
+                    apt.service,
+                    apt.price.toFixed(2)
+                ];
+                csvData.push(row.join(','));
+            });
+            
+            const csvContent = csvData.join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `barber-appointments-${new Date().toISOString().split('T')[0]}.csv`;
+            a.click();
+            window.URL.revokeObjectURL(url);
+        }
+
+        // Navigation functions
+        function switchTab(tabName) {
+            // Update nav items
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            // Update tab content
+            document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+            document.getElementById(tabName).classList.add('active');
+            
+            currentTab = tabName;
+            
+            // Update FAB visibility
+            const fab = document.querySelector('.fab');
+            if (tabName === 'profiles' || tabName === 'schedule') {
+                fab.style.display = 'flex';
+            } else {
+                fab.style.display = 'none';
+            }
+        }
+
+        function openAddModal() {
+            if (currentTab === 'profiles') {
+                openModal('addClientModal');
+            } else if (currentTab === 'schedule') {
+                document.querySelector('input[name="date"]').value = formatDateForInput(selectedDate);
+                openModal('addAppointmentModal');
+            }
+        }
+
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+            document.body.style.overflow = '';
+        }
+
+        // Calendar functions
+        function changeWeek(direction) {
+            currentWeekStart.setDate(currentWeekStart.getDate() + (direction * 7));
+            renderWeekCalendar();
+        }
+
+        function selectDate(dateStr) {
+            selectedDate = new Date(dateStr + 'T00:00:00');
+            renderWeekCalendar();
+            renderSelectedDateAppointments();
+        }
+
+        // Utility functions
+        function formatDate(date) {
+            return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        }
+
+        function formatDateForInput(date) {
+            return date.toISOString().split('T')[0];
+        }
+
+        function isDateToday(date) {
+            const today = new Date();
+            return date.toDateString() === today.toDateString();
+        }
+
+        function isDateSelected(date) {
+            return date.toDateString() === selectedDate.toDateString();
+        }
+
+        // Theme functions
+        function toggleTheme() {
+            const body = document.body;
+            const isDark = body.classList.contains('light-theme');
+            
+            if (isDark) {
+                body.classList.remove('light-theme');
+                StorageManager.set('barber_theme', 'dark');
+                document.querySelector('.theme-toggle').textContent = '🌙';
+            } else {
+                body.classList.add('light-theme');
+                StorageManager.set('barber_theme', 'light');
+                document.querySelector('.theme-toggle').textContent = '☀️';
+            }
+        }
+
+        function loadTheme() {
+            const savedTheme = StorageManager.get('barber_theme');
+            if (savedTheme === 'light') {
+                document.body.classList.add('light-theme');
+                document.querySelector('.theme-toggle').textContent = '☀️';
+            }
+        }
+
+        // Modal click outside to close
+        document.addEventListener('click', function(e) {
+            if (e.target.classList.contains('modal')) {
+                e.target.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+        });
+
+        // Swipe navigation (basic)
+        let startX = 0;
+        let startY = 0;
+
+        document.addEventListener('touchstart', function(e) {
+            startX = e.touches[0].clientX;
+            startY = e.touches[0].clientY;
+        }, { passive: true });
+
+        document.addEventListener('touchend', function(e) {
+            if (!startX || !startY) return;
+            
+            const endX = e.changedTouches[0].clientX;
+            const endY = e.changedTouches[0].clientY;
+            
+            const deltaX = endX - startX;
+            const deltaY = endY - startY;
+            
+            // Only trigger swipe if horizontal movement is greater than vertical
+            if (Math.abs(deltaX) > Math.abs(deltaY) && Math.abs(deltaX) > 50) {
+                const tabs = ['profiles', 'schedule', 'analytics', 'history'];
+                const currentIndex = tabs.indexOf(currentTab);
+                
+                if (deltaX > 0 && currentIndex > 0) {
+                    // Swipe right - previous tab
+                    switchTab(tabs[currentIndex - 1]);
+                    document.querySelectorAll('.nav-item')[currentIndex - 1].click();
+                } else if (deltaX < 0 && currentIndex < tabs.length - 1) {
+                    // Swipe left - next tab
+                    switchTab(tabs[currentIndex + 1]);
+                    document.querySelectorAll('.nav-item')[currentIndex + 1].click();
+                }
+            }
+            
+            startX = 0;
+            startY = 0;
+        }, { passive: true });
+
+        // PWA Service Worker Registration
+        function registerServiceWorker() {
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('/sw.js')
+                    .then(function(registration) {
+                        console.log('ServiceWorker registration successful');
+                    })
+                    .catch(function(err) {
+                        console.log('ServiceWorker registration failed');
+                    });
+            }
+        }
+
+        // Install prompt handling
+        let deferredPrompt;
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            showInstallButton();
+        });
+
+        function showInstallButton() {
+            // Show install button in header
+            const installBtn = document.createElement('button');
+            installBtn.className = 'theme-toggle';
+            installBtn.style.left = '20px';
+            installBtn.style.right = 'auto';
+            installBtn.innerHTML = '📱';
+            installBtn.onclick = installApp;
+            document.body.appendChild(installBtn);
+        }
+
+        function installApp() {
+            if (deferredPrompt) {
+                deferredPrompt.prompt();
+                deferredPrompt.userChoice.then((choiceResult) => {
+                    if (choiceResult.outcome === 'accepted') {
+                        console.log('User accepted the install prompt');
+                    }
+                    deferredPrompt = null;
+                });
+            }
+        }
+
+        // Handle app installed
+        window.addEventListener('appinstalled', (evt) => {
+            console.log('App was installed successfully');
+            // Remove install button
+            const installBtn = document.querySelector('button[style*="left: 20px"]');
+            if (installBtn) installBtn.remove();
+        });
+    </script>
+</body>
+</html>
